@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum LetterType {
+  GENERATE_PDF
+  NUMBER_ONLY
+}
+
+enum Category {
+  ALKES
+  OBAT
+}
+
+enum LetterStatus {
+  ACTIVE
+  VOID
+}
+
+model InstitutionSetting {
+  id               String @id @default(cuid())
+  party1Name       String
+  party1Nip        String
+  party1RankGroup  String
+  headName         String
+  headNip          String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Letter {
+  id                String       @id @default(cuid())
+  type              LetterType
+  documentDate      DateTime     @db.Date
+  letterNumber      String
+  baseSequence      Int
+  suffix            String?
+  year              Int
+  purpose           String?      @db.Text
+  category          Category?
+  employeeName      String?
+  employeeNip       String?
+  employeeRankGroup String?
+  unit              String?
+  pdfFileUrl        String?
+  status            LetterStatus @default(ACTIVE)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  items             LetterItem[]
+
+  @@unique([year, letterNumber])
+  @@index([year])
+  @@index([documentDate])
+  @@index([status])
+}
+
+model LetterItem {
+  id              String @id @default(cuid())
+  letterId        String
+  letter          Letter @relation(fields: [letterId], references: [id], onDelete: Cascade)
+  lineNo          Int
+  productName     String
+  procurementYear Int
+  quantity        Decimal @db.Decimal(10, 2)
+  unit            String
+  fundingSource   String
+  remarks         String?
+
+  @@index([letterId])
+}
