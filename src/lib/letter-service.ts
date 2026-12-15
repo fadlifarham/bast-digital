@@ -69,7 +69,7 @@ export async function createLetter(input: CreateLetterInput) {
       party1RankGroup: settings!.party1RankGroup,
       employeeName: input.employeeName,
       employeeNip: input.employeeNip,
-      employeeRankGroup: input.employeeRankGroup,
+      employeeRankGroup: input.employeeRankGroup ?? "",
       headName: settings!.headName,
       headNip: settings!.headNip,
       category: input.category,
@@ -114,8 +114,7 @@ export async function createLetter(input: CreateLetterInput) {
       })),
     });
 
-    savePdf(letter.id, buffer);
-    const pdfFileUrl = `/api/letters/${letter.id}/pdf`;
+    const pdfFileUrl = await savePdf(letter.id, buffer);
     const updated = await tx.letter.update({
       where: { id: letter.id },
       data: { pdfFileUrl },

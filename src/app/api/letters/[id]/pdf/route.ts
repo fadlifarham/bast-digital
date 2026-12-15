@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
-import { readPdf, pdfExists } from "@/lib/storage";
-import fs from "fs";
-import path from "path";
+import { loadPdf } from "@/lib/storage";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -10,8 +8,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   if (!letter) return NextResponse.json({ error: { code: "NOT_FOUND", message: "Letter not found" } }, { status: 404 });
   if (letter.type !== "GENERATE_PDF") return NextResponse.json({ error: { code: "NOT_FOUND", message: "No PDF for NUMBER_ONLY" } }, { status: 404 });
 
-  if (pdfExists(id)) {
-    const buffer = readPdf(id);
+  const buffer = await loadPdf(id, letter.pdfFileUrl);
+  if (buffer) {
     return new NextResponse(new Uint8Array(buffer) as unknown as BodyInit, {
       headers: {
         "Content-Type": "application/pdf",
@@ -20,6 +18,5 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       },
     });
   }
-  // Try alternative path check
   return NextResponse.json({ error: { code: "NOT_FOUND", message: "PDF file not found" } }, { status: 404 });
 }
