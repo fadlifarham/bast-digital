@@ -107,7 +107,7 @@ The application is a full-stack Next.js app. Recommended concrete choices — an
 |---|---|---|
 | Framework | Next.js 14+ (App Router) | Route Handlers / Server Actions for backend logic |
 | Language | TypeScript | End-to-end type safety, especially for the numbering engine |
-| Database | MySQL (8.0+, InnoDB storage engine) | Needed for transactional row-locking during number generation (Section 6.4); InnoDB supports SELECT ... FOR UPDATE and SERIALIZABLE isolation |
+| Database | PostgreSQL | Needed for transactional row-locking during number generation (Section 6.4); PostgreSQL supports SELECT ... FOR UPDATE and SERIALIZABLE isolation |
 | ORM | Prisma | Migrations + type-safe queries |
 | Auth | None in v1 (confirmed: single-user internal tool, Section 3) | Add Auth.js (NextAuth) with credentials or SSO if the tool is later opened to multiple staff |
 | Document generation | docxtemplater (fills a copy of the approved .docx template) + LibreOffice headless (`soffice --convert-to pdf`) for DOCX→PDF conversion | Preserves exact template layout; alternative: Puppeteer + HTML/CSS template rendered to PDF if a template-free approach is preferred |

@@ -6,16 +6,15 @@ import { savePdf } from "./storage";
 
 export async function createLetter(input: CreateLetterInput) {
   const raw = new Date(input.documentDate);
-  // Normalize to local date at noon to avoid WITA offset issues with MySQL DATE
+  // Normalize to local date at noon to avoid timezone offset issues with DATE column
   const documentDate = new Date(raw.getFullYear(), raw.getMonth(), raw.getDate(), 12, 0, 0, 0);
   const year = documentDate.getFullYear();
 
-  // Transaction with locking: use serializable via explicit lock
-  // For MySQL InnoDB we do SELECT ... FOR UPDATE inside transaction
+  // Transaction with locking: use explicit row lock inside transaction
   return prisma.$transaction(async (tx) => {
-    // Lock by selecting existing letters for that year FOR UPDATE
+    // Lock existing letters for that year FOR UPDATE
     // Prisma doesn't expose FOR UPDATE directly, use raw query
-    await tx.$queryRaw`SELECT id FROM Letter WHERE year = ${year} FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM "Letter" WHERE year = ${year} FOR UPDATE`;
 
     const existing = await tx.letter.findMany({
       where: { year },

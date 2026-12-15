@@ -1,7 +1,7 @@
 # Implementation Plan — BAST Digital
 
 > Source PRD: `BAST_Digital_PRD.md` v1.0 (3 Sep 2026)
-> Stack: Next.js 14+ App Router + TypeScript + Prisma + MySQL 8 (InnoDB) + Puppeteer HTML→PDF + Google Sheets API
+> Stack: Next.js 14+ App Router + TypeScript + Prisma + PostgreSQL + Puppeteer HTML→PDF + Google Sheets API
 > Mode: Single-user internal tool, no auth (PRD §3)
 
 ## 1. Overview
@@ -16,7 +16,7 @@ Success metrics per PRD §1.4: 0 duplicates, <2min create, 100% backdate handled
 | Decision | Choice | Notes / PRD Ref |
 |---|---|---|
 | Framework | Next.js 15 (App Router), TypeScript, Tailwind + shadcn/ui | PRD §4 |
-| DB | MySQL 8 InnoDB `localhost:3306` user `root`/`toor` DB `bast_digital` via Prisma | Transaction row-locking §6.6, SERIALIZABLE not needed; `SELECT ... FOR UPDATE` on per-year lock or `MAX(... ) FOR UPDATE` + unique `(year,letterNumber)` |
+| DB | PostgreSQL `localhost:5432` DB `bast_digital` via Prisma | Transaction row-locking §6.6, SERIALIZABLE not needed; `SELECT ... FOR UPDATE` on per-year lock or `MAX(... ) FOR UPDATE` + unique `(year,letterNumber)` |
 | PDF | HTML template → Puppeteer `chromium --print` | User Q2; template HTML mirrors docx tokens §8.1; abstraction `lib/pdf/generator.ts` allows future docxtemplater swap |
 | Employee roster | `googleapis` Sheets v4 `spreadsheets.values.get`, range `master_pegawai!A2:D`, sheet ID `11mSlv...2ayk` | PRD §5.6; server-only, 5-min cache + `POST /api/employees/refresh`, stale fallback |
 | Storage | Local `storage/pdfs/{id}.pdf` (internal server Q4), streamed via `GET /api/letters/:id/pdf` | Abstracted `lib/storage.ts` for future S3 |
@@ -171,7 +171,7 @@ Estimated scope: S/M per task (≤5 files), total ~15 tasks, 2-3 increments per 
 ## 12. Environment
 
 ```
-DATABASE_URL="mysql://root:toor@localhost:3306/bast_digital"
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/bast_digital?schema=public"
 GOOGLE_SHEETS_SPREADSHEET_ID="11mSlvt8zQQgAK1bBycfB71EY6AOxyXhDe9dgTl-2ayk"
 GOOGLE_SHEETS_RANGE="master_pegawai!A2:D"
 GOOGLE_SERVICE_ACCOUNT_EMAIL="presence-calculation@uranus-267305.iam.gserviceaccount.com"

@@ -2,7 +2,7 @@
 
 Web-based Letter Numbering & Handover Document Generator for UPTD Puskesmas Rasanae Timur.
 
-> Stack: Next.js 16 App Router + TypeScript + Prisma + MySQL 8 (InnoDB) + Puppeteer HTML→PDF + Google Sheets API
+> Stack: Next.js 16 App Router + TypeScript + Prisma + PostgreSQL + Puppeteer HTML→PDF + Google Sheets API
 > PRD: `BAST_Digital_PRD.md`, Plan: `PLAN.md`
 
 ## Features
@@ -17,12 +17,12 @@ Web-based Letter Numbering & Handover Document Generator for UPTD Puskesmas Rasa
 
 ```bash
 # 1. DB
-brew services start mysql
-mysql -u root -ptoor -e "CREATE DATABASE IF NOT EXISTS bast_digital;"
+brew services start postgresql@16
+createdb bast_digital
 
 # 2. Env
 cp .env.example .env
-# edit DATABASE_URL, GOOGLE_SHEETS_*; or place google.json at repo root
+# edit DATABASE_URL (postgresql://...), GOOGLE_SHEETS_*; or place google.json at repo root
 
 # 3. Install & migrate
 npm install --legacy-peer-deps

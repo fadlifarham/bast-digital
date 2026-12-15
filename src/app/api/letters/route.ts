@@ -27,11 +27,11 @@ export async function GET(req: NextRequest) {
   }
   if (search) {
     where.OR = [
-      { letterNumber: { contains: search } },
-      { employeeName: { contains: search } },
-      { unit: { contains: search } },
-      { purpose: { contains: search } },
-      { items: { some: { productName: { contains: search } } } },
+      { letterNumber: { contains: search, mode: "insensitive" } },
+      { employeeName: { contains: search, mode: "insensitive" } },
+      { unit: { contains: search, mode: "insensitive" } },
+      { purpose: { contains: search, mode: "insensitive" } },
+      { items: { some: { productName: { contains: search, mode: "insensitive" } } } },
     ];
   }
 
